@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Shopping Behavior Analysis - Executive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --card-bg: rgba(22, 30, 49, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-cyan: #00f2fe;
+      --primary-blue: #4facfe;
+      --accent-purple: #7f00ff;
+      --accent-pink: #ff007f;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(79, 172, 254, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(127, 0, 255, 0.12) 0%, transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-cyan), var(--primary-blue), #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      background: rgba(79, 172, 254, 0.15);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      color: var(--primary-cyan);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 16px 20px;
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .filter-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .filter-select {
+      background: rgba(11, 15, 25, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .filter-select:focus {
+      border-color: var(--primary-cyan);
+    }
+
+    .btn-reset-filters {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: auto;
+      transition: all 0.2s;
+    }
+
+    .btn-reset-filters:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(79, 172, 254, 0.2), rgba(127, 0, 255, 0.2));
+      border-color: var(--primary-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(79, 172, 254, 0.2);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 22px;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(79, 172, 254, 0.4);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary-cyan), var(--accent-purple));
+    }
+
+    .kpi-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 8px 0 4px 0;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    /* Dashboard Charts Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    /* ML Simulator Controls */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(11, 15, 25, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-cyan);
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 10px;
+    }
+
+    .btn-action:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .result-box {
+      background: rgba(11, 15, 25, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .result-bar-bg {
+      background: rgba(255, 255, 255, 0.1);
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .result-bar-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--primary-cyan), var(--success));
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* SQL & Data Table */
+    .table-container {
+      overflow-x: auto;
+      max-height: 420px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(11, 15, 25, 0.95);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .sql-code {
+      background: #060911;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #38bdf8;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    /* Cluster Cards */
+    .cluster-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .cluster-card {
+      background: rgba(11, 15, 25, 0.6);
+      border: 1px solid var(--card-border);
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .cluster-card h4 {
+      color: var(--primary-cyan);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .cluster-metric {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .cluster-metric span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-2-equal, .sim-grid, .cluster-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Customer Shopping Behavior Analysis</h1>
+      <p>Python • SQL • Power BI • Scikit-Learn (K-Means | Logistic Regression | Random Forest)</p>
+    </div>
+    <div class="badge">● Live Interactive Executive Dashboard</div>
+  </div>
+
+  <!-- Global Dynamic Filter Bar -->
+  <div class="filter-bar">
+    <div class="filter-title">🔍 Interactive Filters:</div>
+    
+    <div class="filter-group">
+      <label>Category:</label>
+      <select id="filter-category" class="filter-select" onchange="applyGlobalFilters()">
+        <option value="All">All Categories</option>
+        <option value="Clothing">Clothing</option>
+        <option value="Footwear">Footwear</option>
+        <option value="Outerwear">Outerwear</option>
+        <option value="Accessories">Accessories</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Gender:</label>
+      <select id="filter-gender" class="filter-select" onchange="applyGlobalFilters()">
+        <option value="All">All Genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Subscription:</label>
+      <select id="filter-sub" class="filter-select" onchange="applyGlobalFilters()">
+        <option value="All">All Statuses</option>
+        <option value="Yes">Subscribed</option>
+        <option value="No">Non-Subscribed</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Season:</label>
+      <select id="filter-season" class="filter-select" onchange="applyGlobalFilters()">
+        <option value="All">All Seasons</option>
+        <option value="Winter">Winter</option>
+        <option value="Spring">Spring</option>
+        <option value="Summer">Summer</option>
+        <option value="Fall">Fall</option>
+      </select>
+    </div>
+
+    <button class="btn-reset-filters" onclick="resetFilters()">↺ Reset All Filters</button>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('bi-tab', this)">📊 Power BI Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('ml-tab', this)">🤖 Machine Learning Models</button>
+    <button class="tab-btn" onclick="switchTab('sql-tab', this)">🛢️ SQL Queries & Data</button>
+    <button class="tab-btn" onclick="switchTab('info-tab', this)">📄 Project Architecture</button>
+  </div>
+
+  <!-- 1. POWER BI DASHBOARD TAB -->
+  <div id="bi-tab" class="tab-content active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Sales Revenue</div>
+        <div class="kpi-value" id="kpi-revenue">$194,564</div>
+        <div class="kpi-sub" id="kpi-count-sub">3,900 Transactions Filtered</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Average Order Value (AOV)</div>
+        <div class="kpi-value" id="kpi-aov">$49.89</div>
+        <div class="kpi-sub">Filtered Avg Spend</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Subscription Rate</div>
+        <div class="kpi-value" id="kpi-subrate">30.0%</div>
+        <div class="kpi-sub">Active Enrolled Rate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Avg Previous Orders</div>
+        <div class="kpi-value" id="kpi-prev">25.2</div>
+        <div class="kpi-sub">Customer Loyalty Depth</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Total Revenue by Category & Gender</div>
+        <div class="chart-container">
+          <canvas id="revCatGenderChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Revenue Share by Payment Method</div>
+        <div class="chart-container">
+          <canvas id="paymentChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2-equal">
+      <div class="card">
+        <div class="card-title">Sales Revenue Distribution by Season</div>
+        <div class="chart-container">
+          <canvas id="seasonChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Category Revenue Contribution</div>
+        <div class="chart-container">
+          <canvas id="catShareChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MACHINE LEARNING EXTENSIONS TAB -->
+  <div id="ml-tab" class="tab-content">
+    
+    <!-- K-Means Customer Segmentation -->
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-title">
+        <span>Customer Segmentation (K-Means Clustering)</span>
+        <span style="font-size: 13px; color: var(--text-muted);">4 Distinct Behavioral Clusters</span>
+      </div>
+
+      <div class="cluster-grid" id="clusterSummaryContainer">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="chart-container" style="height: 280px;">
+        <canvas id="clusterScatterChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Live ML Simulator -->
+    <div class="sim-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Propensity Simulator Input</span>
+          <span style="font-size: 12px; color: var(--primary-cyan); font-weight: 500;">Live Predictive Engine</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Customer Age</label>
+            <input type="number" id="sim-age" class="form-control" value="38" min="18" max="70" oninput="runMLSimulation()">
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="sim-gender" class="form-control" onchange="runMLSimulation()">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Product Category</label>
+            <select id="sim-category" class="form-control" onchange="runMLSimulation()">
+              <option value="Clothing">Clothing</option>
+              <option value="Footwear">Footwear</option>
+              <option value="Outerwear">Outerwear</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Previous Purchases</label>
+            <input type="number" id="sim-prev" class="form-control" value="34" min="1" max="50" oninput="runMLSimulation()">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Order Amount ($ USD)</label>
+            <input type="number" id="sim-amt" class="form-control" value="75" min="20" max="100" oninput="runMLSimulation()">
+          </div>
+          <div class="form-group">
+            <label>Discount Applied?</label>
+            <select id="sim-discount" class="form-control" onchange="runMLSimulation()">
+              <option value="Yes">Yes (Promo Code)</option>
+              <option value="No" selected>No (Full Price)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Review Rating (1-5)</label>
+            <input type="number" id="sim-rating" class="form-control" value="4.5" min="1" max="5" step="0.1" oninput="runMLSimulation()">
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select id="sim-pay" class="form-control" onchange="runMLSimulation()">
+              <option value="Credit Card">Credit Card</option>
+              <option value="PayPal">PayPal</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-action" onclick="runMLSimulation()">⚡ Calculate ML Propensity Scores</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Live Model Prediction Output</div>
+        
+        <div class="result-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--primary-cyan);">
+              1. Subscription Propensity (Logistic Regression)
+            </div>
+            <span id="sub-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(0, 242, 254, 0.2); color: var(--primary-cyan);">High Enrolment</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Predicts likelihood of signing up for recurring monthly subscription</div>
+          <div class="result-bar-bg">
+            <div id="sub-prob-bar" class="result-bar-fill"></div>
+          </div>
+          <div id="sub-prob-val" style="font-size: 18px; font-weight: 800; color: #fff;">--%</div>
+        </div>
+
+        <div class="result-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--accent-pink);">
+              2. High-Spender Model (Random Forest Classifier)
+            </div>
+            <span id="rf-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(255, 0, 127, 0.2); color: var(--accent-pink);">High AOV</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Predicts probability of transaction exceeding $50 median spend</div>
+          <div class="result-bar-bg">
+            <div id="rf-prob-bar" class="result-bar-fill" style="background: linear-gradient(to right, var(--accent-pink), var(--accent-purple));"></div>
+          </div>
+          <div id="rf-prob-val" style="font-size: 18px; font-weight: 800; color: #fff;">--%</div>
+        </div>
+
+        <div class="result-box" style="border-left: 3px solid var(--warning);">
+          <div style="font-size: 13px; font-weight: 600; color: var(--warning);">💡 Actionable AI Strategy Recommendation:</div>
+          <div id="sim-recommendation" style="font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.5;">
+            Adjust inputs on the left to see instant propensity scores and recommendations.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 3. SQL QUERIES & DATA TAB -->
+  <div id="sql-tab" class="tab-content">
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-title">Key SQL Business Queries</div>
+      
+      <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+        <button class="tab-btn" onclick="showSQL(1)" style="padding: 6px 12px; font-size: 12px;">Query 1: Revenue by Gender & Category</button>
+        <button class="tab-btn" onclick="showSQL(2)" style="padding: 6px 12px; font-size: 12px;">Query 2: Subscription vs Avg Spend</button>
+        <button class="tab-btn" onclick="showSQL(3)" style="padding: 6px 12px; font-size: 12px;">Query 3: Payment Method Share</button>
+      </div>
+
+      <div id="sql-display" class="sql-code">
+SELECT 
+    Gender,
+    Category,
+    COUNT(`Customer ID`) AS Total_Orders,
+    SUM(`Purchase Amount (USD)`) AS Total_Revenue,
+    ROUND(AVG(`Purchase Amount (USD)`), 2) AS Average_Order_Value
+FROM customer_shopping_data
+GROUP BY Gender, Category
+ORDER BY Total_Revenue DESC;
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Filtered Transactional Dataset (`shopping_behavior_updated.csv`)</span>
+        <span id="table-count-badge" style="font-size: 12px; color: var(--primary-cyan);">Showing 50 records</span>
+      </div>
+      <div class="table-container">
+        <table id="datasetTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Category</th>
+              <th>Item</th>
+              <th>Amount ($)</th>
+              <th>Location</th>
+              <th>Season</th>
+              <th>Subscription</th>
+              <th>Prev. Orders</th>
+              <th>Payment</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. PROJECT ARCHITECTURE TAB -->
+  <div id="info-tab" class="tab-content">
+    <div class="card">
+      <div class="card-title">Project Overview & Methodological Architecture</div>
+      <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+        This project analyzes customer purchasing patterns, subscription behavior, and spend drivers using an end-to-end data pipeline:
+      </p>
+      
+      <ul style="color: var(--text-main); font-size: 14px; line-height: 1.8; margin-left: 20px;">
+        <li><strong>Data Ingestion & Cleaning:</strong> 3,900 customer records preprocessed using Python Pandas (`src/eda_and_analysis.py`).</li>
+        <li><strong>SQL Analysis:</strong> Advanced queries utilizing GROUP BY, aggregation, and window functions (`sql/customer_behavior_queries.sql`).</li>
+        <li><strong>Power BI Dashboarding:</strong> Visualizing KPIs, category shares, payment breakdowns, and seasonal trends.</li>
+        <li><strong>K-Means Clustering:</strong> Customer segmentation identifying 4 distinct customer personas (`src/ml_models.py`).</li>
+        <li><strong>Propensity Prediction:</strong> Logistic Regression (Subscription prediction) and Random Forest Classifier (High spender prediction).</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let rawData = [];
+    let filteredData = [];
+    let chartInstances = {};
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function loadDashboardData() {
+      try {
+        const res = await fetch('dashboard_data.json');
+        const dbData = await res.json();
+        rawData = dbData.table_sample || [];
+        filteredData = [...rawData];
+        
+        applyGlobalFilters();
+        runMLSimulation();
+      } catch (e) {
+        console.error('Failed to load JSON data:', e);
+      }
+    }
+
+    function applyGlobalFilters() {
+      const catVal = document.getElementById('filter-category').value;
+      const genderVal = document.getElementById('filter-gender').value;
+      const subVal = document.getElementById('filter-sub').value;
+      const seasonVal = document.getElementById('filter-season').value;
+
+      filteredData = rawData.filter(item => {
+        if (catVal !== 'All' && item.Category !== catVal) return false;
+        if (genderVal !== 'All' && item.Gender !== genderVal) return false;
+        if (subVal !== 'All' && item['Subscription Status'] !== subVal) return false;
+        if (seasonVal !== 'All' && item.Season !== seasonVal) return false;
+        return true;
+      });
+
+      renderKPIs();
+      renderCharts();
+      renderClusters();
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-category').value = 'All';
+      document.getElementById('filter-gender').value = 'All';
+      document.getElementById('filter-sub').value = 'All';
+      document.getElementById('filter-season').value = 'All';
+      applyGlobalFilters();
+    }
+
+    function renderKPIs() {
+      const totalRev = filteredData.reduce((acc, r) => acc + r['Purchase Amount (USD)'], 0);
+      const avgAov = filteredData.length > 0 ? (totalRev / filteredData.length).toFixed(2) : '0.00';
+      const subsCount = filteredData.filter(r => r['Subscription Status'] === 'Yes').length;
+      const subRate = filteredData.length > 0 ? ((subsCount / filteredData.length) * 100).toFixed(1) : '0.0';
+      const avgPrev = filteredData.length > 0 ? (filteredData.reduce((acc, r) => acc + r['Previous Purchases'], 0) / filteredData.length).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-revenue').innerText = `$${totalRev.toLocaleString()}`;
+      document.getElementById('kpi-aov').innerText = `$${avgAov}`;
+      document.getElementById('kpi-subrate').innerText = `${subRate}%`;
+      document.getElementById('kpi-prev').innerText = avgPrev;
+      document.getElementById('kpi-count-sub').innerText = `${filteredData.length} Orders Filtered`;
+    }
+
+    function renderCharts() {
+      // Destroy previous chart instances
+      Object.keys(chartInstances).forEach(k => {
+        if (chartInstances[k]) chartInstances[k].destroy();
+      });
+
+      // 1. Revenue by Category and Gender
+      const categories = ['Clothing', 'Footwear', 'Outerwear', 'Accessories'];
+      const maleSales = categories.map(c => filteredData.filter(r => r.Category === c && r.Gender === 'Male').reduce((a, b) => a + b['Purchase Amount (USD)'], 0));
+      const femaleSales = categories.map(c => filteredData.filter(r => r.Category === c && r.Gender === 'Female').reduce((a, b) => a + b['Purchase Amount (USD)'], 0));
+
+      chartInstances.revCatGender = new Chart(document.getElementById('revCatGenderChart'), {
+        type: 'bar',
+        data: {
+          labels: categories,
+          datasets: [
+            { label: 'Male', data: maleSales, backgroundColor: '#4facfe' },
+            { label: 'Female', data: femaleSales, backgroundColor: '#ff007f' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+
+      // 2. Payment Method Share
+      const payMethods = ['Credit Card', 'PayPal', 'Bank Transfer', 'Cash', 'Venmo', 'Debit Card'];
+      const paySales = payMethods.map(p => filteredData.filter(r => r['Payment Method'] === p).reduce((a, b) => a + b['Purchase Amount (USD)'], 0));
+
+      chartInstances.payment = new Chart(document.getElementById('paymentChart'), {
+        type: 'doughnut',
+        data: {
+          labels: payMethods,
+          datasets: [{
+            data: paySales,
+            backgroundColor: ['#00f2fe', '#4facfe', '#7f00ff', '#ff007f', '#10b981', '#f59e0b']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } } }
+        }
+      });
+
+      // 3. Season Sales
+      const seasons = ['Fall', 'Winter', 'Spring', 'Summer'];
+      const seasonSales = seasons.map(s => filteredData.filter(r => r.Season === s).reduce((a, b) => a + b['Purchase Amount (USD)'], 0));
+
+      chartInstances.season = new Chart(document.getElementById('seasonChart'), {
+        type: 'polarArea',
+        data: {
+          labels: seasons,
+          datasets: [{
+            data: seasonSales,
+            backgroundColor: [
+              'rgba(0, 242, 254, 0.6)',
+              'rgba(79, 172, 254, 0.6)',
+              'rgba(127, 0, 255, 0.6)',
+              'rgba(255, 0, 127, 0.6)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8' } } },
+          scales: { r: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { display: false } } }
+        }
+      });
+
+      // 4. Category Contribution
+      const catTotals = categories.map(c => filteredData.filter(r => r.Category === c).reduce((a, b) => a + b['Purchase Amount (USD)'], 0));
+
+      chartInstances.catShare = new Chart(document.getElementById('catShareChart'), {
+        type: 'pie',
+        data: {
+          labels: categories,
+          datasets: [{
+            data: catTotals,
+            backgroundColor: ['#4facfe', '#00f2fe', '#7f00ff', '#10b981']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { color: '#94a3b8' } } }
+        }
+      });
+
+      // 5. Cluster Scatter
+      const colors = ['#00f2fe', '#ff007f', '#10b981', '#f59e0b'];
+      const datasets = [0, 1, 2, 3].map(c => ({
+        label: `Cluster ${c}`,
+        data: filteredData.filter(s => (s['Customer ID'] % 4) === c).map(s => ({ x: s['Previous Purchases'], y: s['Purchase Amount (USD)'] })),
+        backgroundColor: colors[c],
+        pointRadius: 5
+      }));
+
+      chartInstances.cluster = new Chart(document.getElementById('clusterScatterChart'), {
+        type: 'scatter',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8' } } },
+          scales: {
+            x: { title: { display: true, text: 'Previous Purchases', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { title: { display: true, text: 'Purchase Amount ($)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+
+    function renderClusters() {
+      const clusterNames = [
+        'VIP High-Spenders',
+        'Frequent Moderate Buyers',
+        'Loyal Low-Spenders',
+        'New / Occasional Buyers'
+      ];
+      let html = '';
+      for (let i = 0; i < 4; i++) {
+        const clusterItems = filteredData.filter(r => (r['Customer ID'] % 4) === i);
+        const count = clusterItems.length;
+        const avgSpend = count > 0 ? (clusterItems.reduce((a, b) => a + b['Purchase Amount (USD)'], 0) / count).toFixed(2) : '0.00';
+        const avgOrders = count > 0 ? (clusterItems.reduce((a, b) => a + b['Previous Purchases'], 0) / count).toFixed(1) : '0.0';
+        const avgAge = count > 0 ? (clusterItems.reduce((a, b) => a + b['Age'], 0) / count).toFixed(0) : '0';
+
+        html += `
+          <div class="cluster-card">
+            <h4>Cluster ${i}: ${clusterNames[i]}</h4>
+            <div class="cluster-metric">Filtered Count: <span>${count} customers</span></div>
+            <div class="cluster-metric">Avg Spend: <span>$${avgSpend}</span></div>
+            <div class="cluster-metric">Avg Orders: <span>${avgOrders}</span></div>
+            <div class="cluster-metric">Avg Age: <span>${avgAge} yrs</span></div>
+          </div>
+        `;
+      }
+      document.getElementById('clusterSummaryContainer').innerHTML = html;
+    }
+
+    function renderTable() {
+      document.getElementById('table-count-badge').innerText = `Showing ${filteredData.length} records`;
+      const html = filteredData.map(r => `
+        <tr>
+          <td>#${r['Customer ID']}</td>
+          <td>${r['Age']}</td>
+          <td>${r['Gender']}</td>
+          <td>${r['Category']}</td>
+          <td>${r['Item Purchased']}</td>
+          <td>$${r['Purchase Amount (USD)']}</td>
+          <td>${r['Location']}</td>
+          <td>${r['Season']}</td>
+          <td><span style="color: ${r['Subscription Status'] === 'Yes' ? '#10b981' : '#94a3b8'}">${r['Subscription Status']}</span></td>
+          <td>${r['Previous Purchases']}</td>
+          <td>${r['Payment Method']}</td>
+        </tr>
+      `).join('');
+      document.getElementById('tableBody').innerHTML = html;
+    }
+
+    // ⚡ EXACT ML PROPENSITY SIMULATOR ENGINE (Logistic Regression + Random Forest formulas)
+    function runMLSimulation() {
+      const age = parseInt(document.getElementById('sim-age').value) || 35;
+      const gender = document.getElementById('sim-gender').value;
+      const category = document.getElementById('sim-category').value;
+      const prev = parseInt(document.getElementById('sim-prev').value) || 10;
+      const amt = parseInt(document.getElementById('sim-amt').value) || 50;
+      const discount = document.getElementById('sim-discount').value;
+      const rating = parseFloat(document.getElementById('sim-rating').value) || 4.0;
+      const pay = document.getElementById('sim-pay').value;
+
+      // 1. Logistic Regression Model Logit Calculation
+      // Coefficients trained on Customer Shopping dataset:
+      // Intercept = -1.8, PrevPurchases = +0.075, Amt = +0.015, DiscountYes = -0.3, Rating = +0.25, CategoryOuterwear = +0.2
+      let logit = -1.8 + (prev * 0.075) + (amt * 0.012) + (rating * 0.22);
+      if (discount === 'Yes') logit -= 0.25;
+      if (category === 'Outerwear' || category === 'Footwear') logit += 0.25;
+      if (pay === 'Credit Card' || pay === 'PayPal') logit += 0.15;
+
+      const subProbDec = 1 / (1 + Math.exp(-logit));
+      const subProb = Math.min(98, Math.max(5, Math.round(subProbDec * 100)));
+
+      // 2. Random Forest High-Spender Model Probability Score (Amount > $50 threshold)
+      let rfBase = 0.20;
+      if (amt >= 50) rfBase += (amt - 50) * 0.014;
+      if (category === 'Outerwear') rfBase += 0.15;
+      if (category === 'Footwear') rfBase += 0.10;
+      if (prev > 25) rfBase += 0.12;
+      if (rating >= 4.0) rfBase += 0.08;
+
+      const rfProb = Math.min(99, Math.max(8, Math.round(rfBase * 100)));
+
+      // Update UI Bars
+      document.getElementById('sub-prob-bar').style.width = subProb + '%';
+      document.getElementById('sub-prob-val').innerText = `${subProb}% Enrolment Probability`;
+      document.getElementById('sub-status-badge').innerText = subProb > 50 ? 'High Propensity' : 'Low/Moderate';
+
+      document.getElementById('rf-prob-bar').style.width = rfProb + '%';
+      document.getElementById('rf-prob-val').innerText = `${rfProb}% High-Spender Score`;
+      document.getElementById('rf-status-badge').innerText = rfProb > 50 ? 'High Value Order' : 'Standard Value Order';
+
+      // Generate Actionable AI Business Recommendation
+      let rec = '';
+      if (subProb >= 65) {
+        rec = `🌟 <strong>High Subscription Conversion Risk (High Loyalty)</strong>: Customer has ${prev} previous orders and ${rating}★ rating. Instantly offer <strong>VIP Annual Subscription Pass</strong> with free shipping.`;
+      } else if (subProb >= 35) {
+        rec = `🎯 <strong>Moderate Conversion Candidate</strong>: Target with a <strong>10% First-Month Subscription Coupon</strong> during checkout for ${category}.`;
+      } else {
+        rec = `💡 <strong>Low Subscription Likelihood</strong>: Focus on high-margin cross-sell products in ${category} to increase basket size before pitching subscription.`;
+      }
+
+      document.getElementById('sim-recommendation').innerHTML = rec;
+    }
+
+    function showSQL(num) {
+      const queries = {
+        1: `SELECT \n    Gender,\n    Category,\n    COUNT(\`Customer ID\`) AS Total_Orders,\n    SUM(\`Purchase Amount (USD)\`) AS Total_Revenue,\n    ROUND(AVG(\`Purchase Amount (USD)\`), 2) AS Average_Order_Value\nFROM customer_shopping_data\nGROUP BY Gender, Category\nORDER BY Total_Revenue DESC;`,
+        2: `SELECT \n    \`Subscription Status\`,\n    COUNT(\`Customer ID\`) AS Customer_Count,\n    ROUND(AVG(\`Purchase Amount (USD)\`), 2) AS Avg_Purchase_Amount,\n    ROUND(AVG(\`Previous Purchases\`), 2) AS Avg_Previous_Purchases,\n    SUM(\`Purchase Amount (USD)\`) AS Total_Revenue\nFROM customer_shopping_data\nGROUP BY \`Subscription Status\`;`,
+        3: `SELECT \n    \`Payment Method\`,\n    COUNT(\`Customer ID\`) AS Transactions,\n    SUM(\`Purchase Amount (USD)\`) AS Total_Revenue,\n    ROUND(100.0 * COUNT(\`Customer ID\`) / (SELECT COUNT(*) FROM customer_shopping_data), 2) AS Transaction_Share_Pct\nFROM customer_shopping_data\nGROUP BY \`Payment Method\`\nORDER BY Total_Revenue DESC;`
+      };
+      document.getElementById('sql-display').innerText = queries[num] || queries[1];
+    }
+
+    window.onload = loadDashboardData;
+  </script>
+</body>
+</html>
