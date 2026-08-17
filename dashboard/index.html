@@ -791,16 +791,26 @@ ORDER BY Total_Revenue DESC;
     }
 
     async function loadDashboardData() {
-      try {
-        const res = await fetch('dashboard_data.json');
-        const dbData = await res.json();
+      const candidatePaths = ['dashboard_data.json', './dashboard_data.json', '/dashboard/dashboard_data.json', 'dashboard/dashboard_data.json'];
+      let dbData = null;
+      for (const path of candidatePaths) {
+        try {
+          const res = await fetch(path);
+          if (res.ok) {
+            dbData = await res.json();
+            break;
+          }
+        } catch (err) {
+          // continue to next candidate path
+        }
+      }
+      if (dbData) {
         rawData = dbData.table_sample || [];
         filteredData = [...rawData];
-        
         applyGlobalFilters();
         runMLSimulation();
-      } catch (e) {
-        console.error('Failed to load JSON data:', e);
+      } else {
+        console.error('Failed to load dashboard_data.json from any known candidate paths');
       }
     }
 

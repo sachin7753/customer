@@ -87,3 +87,38 @@ customer/
    ```bash
    python src/ml_models.py
    ```
+
+5. **Export & Run Dashboard Locally**:
+   ```bash
+   python export_dashboard_data.py
+   # Open dashboard/index.html in your browser or run a local server:
+   python -m http.server 8000
+   ```
+
+---
+
+## 🌐 Deploy to Vercel (Live in Production)
+
+This project includes pre-configured [`vercel.json`](./vercel.json) routing to deploy the interactive dashboard instantly.
+
+### Method 1: Deploy via GitHub (Recommended)
+1. Push this repository to your GitHub account:
+   ```bash
+   git add .
+   git commit -m "Deploy to Vercel"
+   git remote add origin https://github.com/<your-username>/<your-repo-name>.git
+   git push -u origin main
+   ```
+2. Go to [vercel.com](https://vercel.com) and log in.
+3. Click **"Add New..."** -> **"Project"**.
+4. Import your GitHub repository.
+5. Keep default settings (Framework Preset: **Other**, Root Directory: `./`) and click **"Deploy"**.
+6. Your live dashboard URL will be generated instantly (e.g. `https://customer-analytics.vercel.app`)!
+
+### Method 2: Deploy via Vercel CLI
+Run the following command directly from your terminal:
+```bash
+npx vercel --prod
+```
+Follow the interactive prompts to authenticate and deploy immediately.
+
