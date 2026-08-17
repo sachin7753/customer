@@ -1,9 +1,4 @@
 {
   "version": 2,
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/dashboard/index.html" },
-    { "source": "/dashboard_data.json", "destination": "/dashboard/dashboard_data.json" },
-    { "source": "/dashboard", "destination": "/dashboard/index.html" }
-  ]
+  "cleanUrls": true
 }
