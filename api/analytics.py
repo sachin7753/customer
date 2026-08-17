@@ -10,7 +10,10 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         
         # Load dashboard data if available
-        data_path = os.path.join(os.path.dirname(__file__), '..', 'dashboard', 'dashboard_data.json')
+        data_path = os.path.join(os.path.dirname(__file__), '..', 'dashboard_data.json')
+        if not os.path.exists(data_path):
+            data_path = os.path.join(os.path.dirname(__file__), '..', 'dashboard', 'dashboard_data.json')
+            
         if os.path.exists(data_path):
             with open(data_path, 'r') as f:
                 payload = json.load(f)
