@@ -104,16 +104,13 @@ This project includes pre-configured [`vercel.json`](./vercel.json) routing to d
 ### Method 1: Deploy via GitHub (Recommended)
 1. Push this repository to your GitHub account:
    ```bash
-   git add .
-   git commit -m "Deploy to Vercel"
-   git remote add origin https://github.com/<your-username>/<your-repo-name>.git
    git push -u origin main
    ```
 2. Go to [vercel.com](https://vercel.com) and log in.
 3. Click **"Add New..."** -> **"Project"**.
-4. Import your GitHub repository.
+4. Import your **`sachin7753/customer`** repository.
 5. Keep default settings (Framework Preset: **Other**, Root Directory: `./`) and click **"Deploy"**.
-6. Your live dashboard URL will be generated instantly (e.g. `https://customer-analytics.vercel.app`)!
+6. Your live dashboard URL will be generated instantly (e.g. `https://customer-sachin7753.vercel.app`)!
 
 ### Method 2: Deploy via Vercel CLI
 Run the following command directly from your terminal:
