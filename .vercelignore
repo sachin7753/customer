@@ -1,0 +1,7 @@
+# Ignore python data science scripts and requirements during Vercel deployment
+requirements.txt
+data/
+sql/
+reports/
+src/
+export_dashboard_data.py
